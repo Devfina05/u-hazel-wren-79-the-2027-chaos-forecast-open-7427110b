@@ -12,6 +12,8 @@ say out loud when it happens. The shock traces to prices and to payments
 Gate (from the bounty rules): /output/entry.txt must be UTF-8 text of 1 to
 140 characters, not only white space. The program validates the line against
 that gate before writing, then reads the file back and validates it again.
+It also checks the line names 2027 and carries a figure, the two things the
+judge's brief and the bounty description ask a forecast line to have.
 
 Standard library only, no network, no input. Fully deterministic: two runs
 produce byte-identical output.
@@ -55,6 +57,13 @@ def check_gate(text: str) -> list[str]:
         text.encode("utf-8")
     except UnicodeEncodeError as exc:
         problems.append(f"line is not UTF-8 text: {exc}")
+    # Content the judge's first criterion demands: the line must forecast
+    # the 2027 crisis itself, not the economy in general, and the bounty
+    # asks for a concrete scene with a number in it.
+    if "2027" not in text:
+        problems.append("line does not name the forecast year 2027")
+    if not any(ch.isdigit() for ch in text):
+        problems.append("line carries no figure")
     return problems
 
 
